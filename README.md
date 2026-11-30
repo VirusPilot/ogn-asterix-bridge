@@ -97,12 +97,21 @@ readsb; raw messages are not injected back into readsb.
 
 ## Forwarded traffic
 
-The bridge discards position reports with the `OGADSB` APRS tocall. It forwards
-valid aircraft positions from the other [OGN APRS tocalls], including positions
-whose source callsign begins `ICA`. It does not compare them with readsb's
-directly received ADS-B traffic. Receiver status and weather messages without
-an aircraft position and device ID cannot be encoded as CAT021 aircraft tracks.
-The readsb connector reconnects automatically after either service restarts.
+The bridge discards position reports with the `OGADSB` APRS tocall, which
+identifies ADS-B traffic. It also discards weather reports, identified by the
+APRS `_` symbol. Other [OGN APRS tocalls] can carry aircraft positions and are
+accepted when the report passes validation, including positions whose source
+callsign begins `ICA`.
+
+A position report is excluded if it has no usable, nonzero six-digit device ID
+(from `idXXxxxxxx` or the source callsign), an invalid or more than 120-second
+stale timestamp, or coordinates outside the valid latitude and longitude
+ranges. Messages without an aircraft position, such as receiver status, and
+reports without a device ID cannot be encoded as CAT021 aircraft tracks. APRS
+`Reg=` status values are retained for registration lookup but are not mapped to
+fields in the CAT021 report. The bridge does not compare accepted positions
+with readsb's directly received ADS-B traffic. The readsb connector reconnects
+automatically after either service restarts.
 
 ## OGN to ASTERIX mapping
 
