@@ -184,6 +184,14 @@ class BridgeTests(unittest.TestCase):
         self.assertIsNone(parse_packet(sample(source="STATION", ident="", tocall="OGNSDR")))
         self.assertIsNone(parse_packet(sample().replace("/A=001234", "/A=001234"), now=0))
 
+    def test_aprs_weather_reports_are_excluded(self):
+        clock = datetime.datetime.now(datetime.timezone.utc).strftime("%H%M%S")
+        weather = (f"FNTBDA1E8>OGNFNT,qAS,TestMHO:/{clock}h4952.26N/00935.89E_"
+                   "264/000g000t067r015p016b10372 12.8dB")
+        self.assertIsNone(parse_packet(weather))
+        # The same OGN tocall still carries aircraft positions with an aircraft symbol.
+        self.assertIsNotNone(parse_packet(sample(source="ICA123ABC", tocall="OGNFNT")))
+
 
 if __name__ == "__main__":
     unittest.main()

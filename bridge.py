@@ -58,6 +58,11 @@ def parse_packet(line, now=None):
     # SafeSky, ADS-L, and other non-ADS-B traffic.
     if match["tocall"].upper() == "OGADSB":
         return None
+    # APRS weather reports use the '_' symbol instead of an aircraft symbol.
+    # Ground stations can have OGN-shaped callsigns, so callsign validation
+    # alone is not enough to keep these reports out of CAT021.
+    if match["symbol"] == "_":
+        return None
     ident = OGN_ID.search(line)
     source_hex = HEX_SOURCE.match(source)
     if ident:
